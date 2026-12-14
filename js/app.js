@@ -1,18 +1,18 @@
 (()=>{
       const center=[-34.92,-57.95];
       const layers=[
-        {id:"initial",name:"Nivel Inicial",file:"./geojson/2026-10-19/niveles/inicial/estatal/nivel_inicial_gestion_estatal_2026-10-19.geojson",count:0,color:"#d39b32",icon:"school",active:false,favorite:true},
+        {id:"initial",name:"Nivel Inicial",file:"./geojson/2026-10-19/niveles/inicial/estatal/nivel_inicial_gestion_estatal_2026-10-19.geojson",count:0,color:"#d39b32",icon:"school",active:false,favorite:false},
         {id:"initial-private",name:"Nivel Inicial · Privada",file:"./geojson/2026-10-19/niveles/inicial/privada/nivel_inicial_gestion_privada_2026-10-19.geojson",count:0,color:"#b76e18",icon:"school",management:"Privada",active:false,favorite:false},
         {id:"special-initial",name:"Especial · Inicial",file:"./geojson/2026-10-19/modalidades/especial/inicial/estatal/modalidad_especial_inicial_gestion_estatal_2026-10-19.geojson",count:0,color:"#d16b56",icon:"special",active:false,favorite:false},
-        {id:"primary",name:"Nivel Primario",file:"./geojson/2026-10-19/niveles/primario/estatal/nivel_primario_gestion_estatal_2026-10-19.geojson",count:0,color:"#286a50",icon:"school",active:false,favorite:true},
+        {id:"primary",name:"Nivel Primario",file:"./geojson/2026-10-19/niveles/primario/estatal/nivel_primario_gestion_estatal_2026-10-19.geojson",count:0,color:"#286a50",icon:"school",active:false,favorite:false},
         {id:"primary-private",name:"Nivel Primario · Privada",file:"./geojson/2026-10-19/niveles/primario/privada/nivel_primario_gestion_privada_2026-10-19.geojson",count:0,color:"#42866b",icon:"school",management:"Privada",active:false,favorite:false},
         {id:"special-primary",name:"Especial · Primaria",file:"./geojson/2026-10-19/modalidades/especial/primaria/estatal/modalidad_especial_primaria_gestion_estatal_2026-10-19.geojson",count:0,color:"#bd5745",icon:"special",active:false,favorite:false},
-        {id:"secondary",name:"Nivel Secundario",file:"./geojson/2026-10-19/niveles/secundario/estatal/nivel_secundario_gestion_estatal_2026-10-19.geojson",count:0,color:"#df7459",icon:"school",active:false,favorite:true},
+        {id:"secondary",name:"Nivel Secundario",file:"./geojson/2026-10-19/niveles/secundario/estatal/nivel_secundario_gestion_estatal_2026-10-19.geojson",count:0,color:"#df7459",icon:"school",active:false,favorite:false},
         {id:"secondary-private",name:"Nivel Secundario · Privada",file:"./geojson/2026-10-19/niveles/secundario/privada/nivel_secundario_gestion_privada_2026-10-19.geojson",count:0,color:"#b95545",icon:"school",management:"Privada",active:false,favorite:false},
         {id:"art-secondary",name:"Artística · Secundaria",file:"./geojson/2026-10-19/modalidades/artistica/secundaria/estatal/modalidad_artistica_secundaria_gestion_estatal_2026-10-19.geojson",count:0,color:"#a14f83",icon:"art",active:false,favorite:false},
         {id:"special-labor",name:"Especial · Formación Laboral",file:"./geojson/2026-10-19/modalidades/especial/formacion-laboral/estatal/modalidad_especial_formacion-laboral_gestion_estatal_2026-10-19.geojson",count:0,color:"#387e83",icon:"special",active:false,favorite:false},
         {id:"special-integral",name:"Especial · Formación Integral",file:"./geojson/2026-10-19/modalidades/especial/formacion-integral/estatal/modalidad_especial_formacion-integral_gestion_estatal_2026-10-19.geojson",count:0,color:"#56738c",icon:"special",active:false,favorite:false},
-        {id:"tertiary",name:"Nivel Superior",file:"./geojson/2026-10-19/niveles/superior/estatal/nivel_superior_gestion_estatal_2026-10-19.geojson",count:0,color:"#4b83ac",icon:"school",active:false,favorite:true},
+        {id:"tertiary",name:"Nivel Superior",file:"./geojson/2026-10-19/niveles/superior/estatal/nivel_superior_gestion_estatal_2026-10-19.geojson",count:0,color:"#4b83ac",icon:"school",active:false,favorite:false},
         {id:"tertiary-private",name:"Nivel Superior · Privada",file:"./geojson/2026-10-19/niveles/superior/privada/nivel_superior_gestion_privada_2026-10-19.geojson",count:0,color:"#376b91",icon:"school",management:"Privada",active:false,favorite:false},
         {id:"art-tertiary",name:"Artística · Superior",file:"./geojson/2026-10-19/modalidades/artistica/superior/estatal/modalidad_artistica_superior_gestion_estatal_2026-10-19.geojson",count:0,color:"#7f5c9b",icon:"art",active:false,favorite:false},
         {id:"technical-secondary",name:"Técnica · Secundaria",file:"./geojson/2026-10-19/modalidades/tecnico-profesional/secundaria/estatal/modalidad_tecnico-profesional_secundaria_gestion_estatal_2026-10-19.geojson",count:0,color:"#9a8051",icon:"school",active:false,favorite:false},
@@ -38,6 +38,15 @@
       map.on("popupopen",event=>{
         const source=event.popup._source;
         if(source?.feature){
+          const card=event.popup.getElement()?.querySelector(".school-card");
+          const title=card?.querySelector(".school-card-title");
+          const fullName=String(source.feature.properties?.nombre??"").trim();
+          if(title&&fullName&&normalizeSearchText(fullName)!==normalizeSearchText(title.textContent)&&!card.querySelector(".school-card-official-name")){
+            const officialName=document.createElement("p");
+            officialName.className="school-card-official-name";
+            officialName.textContent=fullName;
+            title.after(officialName);
+          }
           openSchoolLayer=source;
           openSchoolLatLng=event.popup.getLatLng();
           if(window.sirioniUserRole==="fed"||window.sirioniUserRole==="admin")loadFedAdministrativeDetails(event.popup);
@@ -61,8 +70,65 @@
       const escapeHtml=(value)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
       const normalizeSearchText=(value)=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g," ").trim();
       const schoolSearchIndex=new WeakMap();
-      const getSchoolShortName=(school,layerId)=>{const properties=school.properties||school;layerId=layerId||school.layerId;const type=normalizeSearchText(properties.tipo_organizacion);let label;if(layerId.startsWith("special-")||type.includes("educacion especial"))label="Especial";else if(type.includes("jardin de infantes")||layerId==="initial"||layerId==="initial-private")label="Jardín";else if(type.includes("educacion primaria")||layerId.startsWith("primary"))label="Primaria";else if(type.includes("secundaria agraria"))label="Agraria";else if(type.includes("secundaria tecnica")||layerId==="technical-secondary")label="Técnica";else if(type.includes("danzas clasicas"))label="Danzas";else if(type.includes("secundaria especializada en arte")||layerId.startsWith("art-"))label="Artística";else if(type.includes("educacion secundaria")||layerId==="secondary"||layerId==="secondary-private")label="Secundaria";else if(type.includes("instituto superior")||layerId==="tertiary"||layerId==="tertiary-private"||layerId==="technical-tertiary")label="Superior";else label=properties.tipo_organizacion?.replace(/^ESCUELA DE EDUCACIÓN\s*/i,"").replace(/^ESCUELA\s+DE\s*/i,"").trim();const number=String(properties.nro_escuela??"").match(/\d+/)?.[0]||String(properties.nombre??"").match(/\bN[º°]\s*(\d+)/i)?.[1];return label&&number?label+" "+Number(number):null};
-      const getSchoolSearchFields=(school)=>{let fields=schoolSearchIndex.get(school);if(!fields){const properties=school.properties,shortName=getSchoolShortName(properties,school.layerId);fields={name:normalizeSearchText(properties.nombre),shortName:normalizeSearchText(shortName),text:normalizeSearchText([properties.nombre,shortName,properties.localidad,properties.distrito,properties.cue,properties.cueanexo,properties.nro_escuela,properties.clave].join(" "))};schoolSearchIndex.set(school,fields)}return fields};
+      const getSchoolShortName=(school,layerId)=>{
+        const properties=school.properties||school;
+        layerId=layerId||school.layerId;
+        if(layerId.endsWith("-private"))return properties.nombre||"Establecimiento educativo";
+        const type=String(properties.tipo_organizacion??"").toLocaleUpperCase("es");
+        let label;
+        if(layerId.startsWith("special-")||type.includes("ESPECIAL"))label="Especial";
+        else if(type.includes("JARD")||layerId==="initial"||layerId==="initial-private")label="Jardín";
+        else if(type.includes("PRIMARI")||layerId.startsWith("primary"))label="Primaria";
+        else if(type.includes("AGRARI")||type.includes("AGRARIA"))label="Agraria";
+        else if(type.includes("TÉCNIC")||type.includes("TECNIC")||layerId==="technical-secondary"||layerId==="technical-tertiary")label="Técnica";
+        else if(type.includes("DANZ")||type.includes("DANZA"))label="Danzas";
+        else if(type.includes("ART")||layerId.startsWith("art-"))label="Artística";
+        else if(type.includes("SECUNDARI")||layerId==="secondary"||layerId==="secondary-private")label="Secundaria";
+        else if(type.includes("INSTITUTO SUPERIOR")||type.includes("SUPERIOR")||layerId==="tertiary"||layerId==="tertiary-private")label="Superior";
+        else if(type.includes("CONSERVATORIO"))label="Conservatorio";
+        else if(type.includes("MÚSICA")||type.includes("MUSICA"))label="Música";
+        else if(type.includes("TEATRO"))label="Teatro";
+        else if(type.includes("CERÁMIC")||type.includes("CERAMIC"))label="Cerámica";
+        else if(type.includes("PRODUCCIÓN")||type.includes("PRODUCCION"))label="Producción";
+        else if(type.includes("CEAR")||type.includes("CEPT")||type.includes("CENTRO"))label="Centro";
+        else label="Escuela";
+
+        const numberFromField=String(properties.nro_escuela??"").match(/\d+/)?.[0];
+        const name=String(properties.nombre??properties.nombre_corto??"");
+        const numberFromName=name.match(/[Nn][^0-9]*(\d+)/)?.[1];
+        const number=numberFromField||numberFromName;
+        return number?label+" "+Number(number):label;
+      };
+      const getSchoolSearchFields=(school)=>{
+        let fields=schoolSearchIndex.get(school);
+        if(!fields){
+          const properties=school.properties;
+          const shortName=getSchoolShortName(properties,school.layerId);
+          const normalizedShortName=normalizeSearchText(shortName);
+          const compactShortName=normalizedShortName.replace(/\s+/g,"");
+          fields={
+            name:normalizeSearchText(properties.nombre),
+            shortName:normalizedShortName,
+            compactShortName,
+            locality:normalizeSearchText(properties.localidad),
+            district:normalizeSearchText(properties.distrito),
+            text:normalizeSearchText([
+              properties.nombre,
+              shortName,
+              normalizedShortName,
+              compactShortName,
+              properties.localidad,
+              properties.distrito,
+              properties.cue,
+              properties.cueanexo,
+              properties.nro_escuela,
+              properties.clave
+            ].join(" "))
+          };
+          schoolSearchIndex.set(school,fields);
+        }
+        return fields;
+      };
       const loadFedAdministrativeDetails=async popup=>{
         const card=popup.getElement()?.querySelector(".school-card");
         const properties=popup._source?.feature?.properties;
@@ -97,6 +163,12 @@
           const cargo=document.createElement("select");
           cargo.name="cargo";
           cargo.required=true;
+          const emptyCargo=document.createElement("option");
+          emptyCargo.value="";
+          emptyCargo.textContent="Seleccionar cargo";
+          emptyCargo.disabled=true;
+          emptyCargo.selected=true;
+          cargo.append(emptyCargo);
           [
             ["Director","Director"],
             ["Vicedirector","Vicedirector"],
@@ -303,6 +375,8 @@
           toast("Se cargaron "+schools.length.toLocaleString("es-AR")+" establecimientos.");
           if(!offlineDataCacheFailed)window.dispatchEvent(new Event("sirioni:offline-data-ready"));
         }
+        const searchInput=document.getElementById("school-search");
+        if(searchInput.value.trim())search(searchInput.value);
       };
       const renderLayers=()=>{
         const list=document.getElementById("layer-list");
@@ -346,7 +420,13 @@
               row.className="layer-row";
               row.setAttribute("role","treeitem");
               row.innerHTML='<input class="layer-check" type="checkbox" aria-label="Activar '+escapeHtml(layer.name)+'" '+(layer.active?"checked":"")+'><span class="layer-symbol" style="color:'+layer.color+';background:'+layer.color+'19"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[layer.icon]+'</svg></span><span class="layer-copy"><span class="layer-name">'+escapeHtml(layer.name)+'</span><span class="layer-meta">'+layer.count.toLocaleString("es-AR")+' ubicaciones</span></span><button class="layer-info" type="button" aria-label="Información de '+escapeHtml(layer.name)+'" title="Información de la capa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>';
-              row.querySelector(".layer-check").addEventListener("change",event=>{layer.active=event.target.checked;updateMarkers();renderLayers()});
+              row.querySelector(".layer-check").addEventListener("change",event=>{
+                layer.active=event.target.checked;
+                updateMarkers();
+                renderLayers();
+                const searchInput=document.getElementById("school-search");
+                if(searchInput.value.trim())search(searchInput.value);
+              });
               row.querySelector(".layer-info").addEventListener("click",()=>toast(layer.name+" · "+layer.count.toLocaleString("es-AR")+" ubicaciones"));
               categoryChildren.appendChild(row);
             });
@@ -356,7 +436,67 @@
         });
       };
       const updateMarkers=()=>{let count=0;layers.forEach(layer=>{const dataset=datasets.get(layer.id);if(!dataset)return;if(layer.active){count+=layer.count;if(!map.hasLayer(dataset))dataset.addTo(map)}else if(map.hasLayer(dataset))map.removeLayer(dataset)});document.getElementById("school-count").textContent=count.toLocaleString("es-AR")+(count===1?" establecimiento visible":" establecimientos visibles")};
-      const search=(query)=>{const results=document.getElementById("search-results"),normalized=normalizeSearchText(query);if(!normalized){results.classList.remove("open");results.innerHTML="";return}const terms=normalized.split(" "),matches=schools.map(school=>({school,fields:getSchoolSearchFields(school)})).filter(({fields})=>terms.every(term=>fields.text.includes(term))).sort((a,b)=>{const score=({name,shortName})=>shortName===normalized?0:shortName.startsWith(normalized)?1:name===normalized?2:name.startsWith(normalized)?3:name.includes(normalized)?4:5;return score(a.fields)-score(b.fields)}).slice(0,6).map(({school})=>school);results.innerHTML=matches.length?matches.map((school,index)=>{const layer=layers.find(item=>item.id===school.layerId),location=[school.properties.localidad,school.properties.distrito].filter(Boolean).join(" · ");return '<button class="search-result" type="button" role="option" data-result="'+index+'" title="'+escapeHtml(school.properties.nombre||"Establecimiento educativo")+'"><span class="result-mark" style="color:'+layer.color+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[layer.icon]+'</svg></span><span><strong>'+escapeHtml(getSchoolShortName(school)||school.properties.nombre||"Establecimiento educativo")+'</strong><small>'+escapeHtml(location||layer.name)+'</small></span></button>'}).join(""):'<div class="no-results">No encontramos escuelas. Probá con el nombre, localidad o distrito.</div>';results.classList.add("open");results.querySelectorAll("[data-result]").forEach(button=>button.addEventListener("click",()=>{const school=matches[Number(button.dataset.result)],layer=layers.find(item=>item.id===school.layerId),dataset=datasets.get(school.layerId),featureLayer=dataset.getLayers().find(item=>item.feature?.properties===school.properties);if(!layer.active){layer.active=true;renderLayers();updateMarkers()}if(featureLayer){const latlng=featureLayer.getLatLng();map.flyTo(latlng,16,{duration:.8});featureLayer.openPopup()}results.classList.remove("open");document.getElementById("school-search").value=getSchoolShortName(school)||school.properties.nombre||"Establecimiento educativo"}))};
+      const search=(query)=>{
+        const results=document.getElementById("search-results");
+        const normalized=normalizeSearchText(query);
+        if(!normalized){results.classList.remove("open");results.innerHTML="";return}
+
+        const compactNormalized=normalized.replace(/\s+/g,"");
+        const terms=normalized.split(" ");
+        const selectedLayers=new Set(layers.filter(layer=>layer.active).map(layer=>layer.id));
+        const hasSelectedLayers=selectedLayers.size>0;
+        const matches=schools
+          .filter(school=>!hasSelectedLayers||selectedLayers.has(school.layerId))
+          .map(school=>({school,fields:getSchoolSearchFields(school)}))
+          .filter(({fields})=>{
+            const locationMatch=fields.locality===normalized
+              ||fields.district===normalized
+              ||terms.some(term=>fields.locality===term||fields.district===term);
+            const nameOnlyTerms=terms.filter(term=>fields.locality!==term&&fields.district!==term);
+            const nameMatch=nameOnlyTerms.length
+              ?nameOnlyTerms.every(term=>fields.shortName.includes(term)||fields.name.includes(term))
+              :false;
+            const fullTextMatch=terms.every(term=>fields.text.includes(term));
+            return (locationMatch&&nameMatch)||fullTextMatch||fields.compactShortName===compactNormalized;
+          })
+          .sort((a,b)=>{
+            const score=({fields})=>{
+              if(fields.shortName===normalized||fields.compactShortName===compactNormalized)return 0;
+              if(fields.shortName.startsWith(normalized))return 1;
+              if(fields.name===normalized)return 2;
+              if(fields.name.startsWith(normalized))return 3;
+              if(fields.shortName.includes(normalized)||fields.compactShortName.includes(compactNormalized))return 4;
+              if(fields.locality.includes(normalized)||fields.district.includes(normalized))return 5;
+              return 6;
+            };
+            return score(a)-score(b);
+          })
+          .slice(0,6)
+          .map(({school})=>school);
+
+        results.innerHTML=matches.length?matches.map((school,index)=>{
+          const layer=layers.find(item=>item.id===school.layerId);
+          const shortName=getSchoolShortName(school)||school.properties.nombre||"Establecimiento educativo";
+          const officialName=String(school.properties.nombre||"").trim();
+          const location=[school.properties.localidad,school.properties.distrito].filter(Boolean).join(" · ");
+          const context=[location||layer.name,school.properties.cueanexo?"CUE "+school.properties.cueanexo:null].filter(Boolean).join(" · ");
+          const officialNameLine=officialName&&normalizeSearchText(officialName)!==normalizeSearchText(shortName)
+            ?'<small class="result-official-name">'+escapeHtml(officialName)+'</small>'
+            :"";
+          return '<button class="search-result" type="button" role="option" data-result="'+index+'" title="'+escapeHtml(officialName||shortName)+'"><span class="result-mark" style="color:'+layer.color+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[layer.icon]+'</svg></span><span><strong>'+escapeHtml(shortName)+'</strong>'+officialNameLine+'<small class="result-location">'+escapeHtml(context)+'</small></span></button>';
+        }).join(""):'<div class="no-results">No encontramos escuelas. Probá con el nombre, localidad o distrito.</div>';
+        results.classList.add("open");
+        results.querySelectorAll("[data-result]").forEach(button=>button.addEventListener("click",()=>{
+          const school=matches[Number(button.dataset.result)];
+          const layer=layers.find(item=>item.id===school.layerId);
+          const dataset=datasets.get(school.layerId);
+          const featureLayer=dataset.getLayers().find(item=>item.feature?.properties===school.properties);
+          if(!layer.active){layer.active=true;renderLayers();updateMarkers()}
+          if(featureLayer){const latlng=featureLayer.getLatLng();map.flyTo(latlng,16,{duration:.8});featureLayer.openPopup()}
+          results.classList.remove("open");
+          document.getElementById("school-search").value=getSchoolShortName(school)||school.properties.nombre||"Establecimiento educativo";
+        }));
+      };
       const locate=()=>{if(!navigator.geolocation){toast("La ubicación no está disponible en este navegador.");return}navigator.geolocation.getCurrentPosition(position=>{const point=[position.coords.latitude,position.coords.longitude];map.flyTo(point,15,{duration:.8});if(userLocationMarker)map.removeLayer(userLocationMarker);userLocationMarker=L.circleMarker(point,{renderer:pointsRenderer,radius:8,color:"#fff",weight:3,fillColor:"#2366b0",fillOpacity:1,interactive:false}).addTo(map)},()=>toast("No se pudo acceder a tu ubicación."),{enableHighAccuracy:true,timeout:8000})};
       renderLayers();document.getElementById("layer-filter").addEventListener("input",renderLayers);document.getElementById("active-filter").addEventListener("click",event=>{onlyActive=!onlyActive;event.currentTarget.classList.toggle("selected",onlyActive);renderLayers()});document.getElementById("favorite-filter").addEventListener("click",event=>{favoritesOnly=!favoritesOnly;event.currentTarget.classList.toggle("selected",favoritesOnly);renderLayers()});document.getElementById("school-search").addEventListener("input",event=>search(event.target.value));document.getElementById("school-search").addEventListener("keydown",event=>{if(event.key==="Escape"){document.getElementById("search-results").classList.remove("open");event.currentTarget.blur()}if(event.key==="Enter")document.querySelector(".search-result")?.click()});document.addEventListener("click",event=>{if(!event.target.closest(".top-search-wrap"))document.getElementById("search-results").classList.remove("open")});
       document.getElementById("home-map").addEventListener("click",()=>{const bounds=L.featureGroup([...datasets.values()]).getBounds();if(bounds.isValid())map.flyToBounds(bounds.pad(.06),{maxZoom:12,duration:.8});else map.flyTo(center,11,{duration:.8})});document.getElementById("locate-map").addEventListener("click",locate);document.getElementById("locate-tool").addEventListener("click",locate);      const accountModal=document.getElementById("account-modal"),accountForm=document.getElementById("account-form"),accountTitle=document.getElementById("account-title"),accountSubmit=document.querySelector(".primary-button"),accountFooter=document.querySelector(".modal-footer"),fullNameField=accountForm.querySelector('[data-field="firstName"]');const closeAccountModal=()=>{accountModal.classList.add("hidden");accountModal.setAttribute("aria-hidden","true");document.body.style.overflow=""};const syncAccountForm=(mode)=>{const isSignup=mode==="signup";accountForm.dataset.mode=mode;fullNameField.style.display=isSignup?"grid":"none";fullNameField.querySelector("input").required=isSignup;accountTitle.textContent=isSignup?"Crear cuenta":"Iniciar sesión";accountSubmit.textContent=isSignup?"Crear cuenta":"Ingresar";accountFooter.innerHTML=isSignup?"Ya tenés cuenta? <button type=\"button\" class=\"text-button\" data-close=\"account-modal\" data-switch=\"signin\">Ingresar</button>":"Todavía no tenés cuenta? <button type=\"button\" class=\"text-button\" data-close=\"account-modal\" data-switch=\"signup\">Crear cuenta</button>";accountFooter.querySelector(".text-button").addEventListener("click",event=>{const nextMode=event.currentTarget.dataset.switch;if(nextMode){syncAccountForm(nextMode);}});};const openAccountModal=(mode="signup")=>{syncAccountForm(mode);accountModal.classList.remove("hidden");accountModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"};const accountAccess=document.getElementById("account-access"),profileMenu=document.getElementById("profile-menu"),profileName=document.getElementById("profile-name"),profileEmail=document.getElementById("profile-email");let signedInUser=null;const closeProfileMenu=()=>{profileMenu.classList.add("hidden");profileMenu.setAttribute("aria-hidden","true");accountAccess.setAttribute("aria-expanded","false")};accountAccess.addEventListener("click",()=>{if(!signedInUser){openAccountModal("signin");return}const open=profileMenu.classList.contains("hidden");profileMenu.classList.toggle("hidden",!open);profileMenu.setAttribute("aria-hidden",String(!open));accountAccess.setAttribute("aria-expanded",String(open))});document.addEventListener("click",event=>{if(!event.target.closest("#profile-menu")&&!event.target.closest("#account-access"))closeProfileMenu()});document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProfileMenu()});document.getElementById("logout").addEventListener("click",()=>{signedInUser=null;closeProfileMenu();accountAccess.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></svg>Acceder';accountAccess.classList.remove("icon-button","profile-button");accountAccess.classList.add("quiet");accountAccess.setAttribute("aria-label","Ingresar o crear una cuenta");accountAccess.setAttribute("title","Ingresar o crear una cuenta");accountAccess.removeAttribute("aria-expanded");toast("Sesión cerrada.")});document.querySelector(".modal-close").addEventListener("click",closeAccountModal);accountModal.addEventListener("click",event=>{if(event.target===accountModal){closeAccountModal();return}if(event.target.dataset.close==="account-modal"&&!event.target.dataset.switch){closeAccountModal();}});accountForm.addEventListener("submit",event=>{event.preventDefault();const formData=new FormData(accountForm);const mode=accountForm.dataset.mode,email=formData.get("email").toString().trim(),fullName=(formData.get("fullName")||"").toString().trim(),name=mode==="signup"?fullName:email.split("@")[0];signedInUser={name,email};profileName.textContent=name;profileEmail.textContent=email;accountAccess.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';accountAccess.classList.remove("quiet");accountAccess.classList.add("icon-button","profile-button");accountAccess.setAttribute("aria-label","Perfil de "+name);accountAccess.setAttribute("title","Perfil de "+name);accountAccess.setAttribute("aria-expanded","false");closeProfileMenu();toast(mode==="signup"?"Cuenta creada para "+name+".":"Bienvenido/a, "+name+".");closeAccountModal();accountForm.reset()});document.getElementById("help").addEventListener("click",()=>toast("Activá capas y seleccioná un establecimiento para ver sus datos."));      const sidebar=document.getElementById("sidebar"),sidebarToggle=document.getElementById("sidebar-toggle");const setSidebarOpen=(open)=>{const mobile=window.matchMedia("(max-width: 800px)").matches;if(!mobile){sidebar.classList.remove("collapsed","open");if(sidebarToggle)sidebarToggle.setAttribute("aria-expanded","false");return}sidebar.classList.toggle("collapsed",!open);sidebar.classList.toggle("open",open);if(sidebarToggle){sidebarToggle.setAttribute("aria-expanded",String(open));sidebarToggle.setAttribute("aria-label",open?"Cerrar panel de capas":"Abrir panel de capas");}};const syncSidebarState=()=>{if(window.matchMedia("(max-width: 800px)").matches){setSidebarOpen(false);}else{sidebar.classList.remove("collapsed","open");if(sidebarToggle)sidebarToggle.setAttribute("aria-expanded","false");}};if(sidebarToggle){sidebarToggle.addEventListener("click",()=>{if(window.matchMedia("(max-width: 800px)").matches){setSidebarOpen(sidebar.classList.contains("collapsed"))}});document.addEventListener("click",event=>{if(window.matchMedia("(max-width: 800px)").matches&&!event.target.closest(".sidebar")&&!event.target.closest("#sidebar-toggle")){setSidebarOpen(false)}});}window.addEventListener("resize",syncSidebarState);syncSidebarState();loadLayers();const setTab=(tools)=>{document.getElementById("tools-tab").classList.toggle("active",tools);document.getElementById("layers-tab").classList.toggle("active",!tools);document.getElementById("tools-tab").setAttribute("aria-selected",String(tools));document.getElementById("layers-tab").setAttribute("aria-selected",String(!tools));document.getElementById("layer-content").style.display=tools?"none":"block";document.getElementById("tools-content").classList.toggle("show",tools)};            const handleTabClick=(tools)=>{const tab=document.getElementById(tools?"tools-tab":"layers-tab"),wasSelected=tab.classList.contains("active"),wasOpen=sidebar.classList.contains("open");setTab(tools);setSidebarOpen(!(wasSelected&&wasOpen))};document.getElementById("layers-tab").addEventListener("click",()=>handleTabClick(false));document.getElementById("tools-tab").addEventListener("click",()=>handleTabClick(true));

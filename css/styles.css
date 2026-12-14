@@ -78,6 +78,10 @@
     .primary-button:active{transform:translateY(0)}
     .text-button:hover{text-decoration:underline;text-underline-offset:3px}
     .entry-copy{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+    .search-result>span:last-child{min-width:0}
+    .search-result .result-official-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .search-result .result-location{display:block}
+    .school-card-official-name{margin:4px 0 0;color:#64736c;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
     .entry-actions{display:grid;gap:10px}
     .entry-guest-button{height:44px;color:var(--green);background:#fff;border:1px solid #dfe8e1;border-radius:10px;font-weight:750;cursor:pointer}
     .entry-guest-button:hover{background:#f2f8f3;border-color:#c8dccd}
